@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Roleplay Conversation - Active Session</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- SweetAlert2 for beautiful Modals -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: '#071952',
+                        teal: '#0B666A',
+                        lightteal: '#35A29F',
+                        mint: '#97FEED',
+                        retroPurple: '#CDB4DB',
+                        retroYellow: '#FDE047',
+                        retroGreen: '#A7E8BD',
+                        retroBg: '#F8FAFC'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar hidden but scrollable */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        body {
+            background-color: #F8FAFC;
+        }
+
+        /* Animasi fade in untuk notifikasi */
+        @keyframes slideDown {
+            from {
+                transform: translate(-50%, -20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translate(-50%, 0);
+                opacity: 1;
+            }
+        }
+
+        .animate-slide-down {
+            animation: slideDown 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+
+<body class="text-navy antialiased h-screen flex flex-col overflow-hidden bg-white">
+
+    <!-- App Container -->
+    <div class="w-full h-full flex flex-col relative mx-auto">
+
+        <!-- HEADER -->
+        <header
+            class="bg-white px-4 md:px-8 py-4 flex items-center justify-between z-10 shrink-0 border-b-4 border-navy shadow-[0_4px_0_0_#071952]">
+            <!-- Back Button -->
+            <button onclick="confirmGoBack()"
+                class="flex items-center text-navy hover:text-teal transition-colors focus:outline-none group">
+                <i
+                    class="ph ph-arrow-left text-2xl md:text-3xl font-extrabold mr-2 group-hover:-translate-x-1 transition-transform"></i>
+                <span class="text-xs md:text-sm font-extrabold uppercase tracking-widest hidden md:inline-block">Go Back
+                    Menu</span>
+            </button>
+
+            <!-- Dynamic Title -->
+            <h1 id="scenario-title"
+                class="text-lg md:text-2xl font-extrabold tracking-wider text-navy absolute left-1/2 transform -translate-x-1/2 w-max text-center">
+            </h1>
+
+            <div class="w-10 md:w-32"></div>
+        </header>
+
+        <!-- FLOATING NOTIFICATION (Posisi Mengambang di Atas, 1 Baris 2 Kolom) -->
+        <!-- Sesuai image_ea44d4.png -->
+        <div id="floating-notice"
+            class="absolute top-24 left-1/2 transform -translate-x-1/2 z-50 hidden flex flex-row items-center bg-retroYellow border-4 border-navy p-0 rounded-xl shadow-[6px_6px_0_0_#071952] cursor-pointer hover:scale-105 transition-transform w-11/12 max-w-lg overflow-hidden animate-slide-down"
+            onclick="triggerEvaluationState()">
+
+            <!-- Kolom 1: Teks (Kiri) -->
+            <div
+                class="flex-1 py-2 px-4 text-xs md:text-sm font-extrabold text-navy leading-tight border-r-4 border-navy">
+                <p>End Your Conversation Here.</p>
+                <p>If you want check your Evaluation.</p>
+            </div>
+
+            <!-- Kolom 2: Ikon (Kanan, Kotak 1:1) -->
+            <div class="bg-gray-200 w-12 h-12 md:w-16 md:h-16 flex items-center justify-center shrink-0">
+                <i class="ph ph-hand-pointing text-2xl md:text-4xl text-navy"></i>
+            </div>
+        </div>
+
+        <!-- MAIN CHAT AREA -->
+        <main id="chat-container" class="flex-1 overflow-y-auto no-scrollbar p-4 md:px-10 space-y-6 pb-6 bg-retroBg">
+        </main>
+
+        <!-- BOTTOM INTERACTION AREA -->
+        <footer
+            class="shrink-0 w-full bg-white border-t-4 border-navy p-4 md:p-6 flex flex-col justify-center z-30 shadow-[0_-4px_0_0_rgba(7,25,82,0.1)] relative">
+
+            <div class="w-full max-w-3xl mx-auto">
+                <!-- ========================================== -->
+                <!-- UNIVERSAL INPUT (Hanya Mic & Text) -->
+                <!-- ========================================== -->
+                <div id="state-voice" class="w-full flex flex-col gap-3">
+
+                    <!-- Kotak Input Teks Universal -->
+                    <div class="relative w-full">
+                        <input type="text" id="keyboard-input" placeholder="Speak or edit your text here..."
+                            class="w-full pl-4 pr-14 py-3 md:py-4 rounded-xl border-4 border-navy text-sm md:text-base font-bold bg-white text-navy shadow-[4px_4px_0_0_#071952] focus:outline-none focus:shadow-[6px_6px_0_0_#0B666A] transition-all">
+
+                        <!-- Tombol Kirim -->
+                        <button class="absolute right-3 top-1/2 -translate-y-1/2 p-2">
+                            <i class="ph ph-paper-plane-right text-xl font-bold text-navy"></i>
+                        </button>
+                    </div>
+
+                    <!-- Area Kotak Ungu - HANYA Tombol Microphone -->
+                    <div
+                        class="w-full bg-retroPurple border-4 border-navy rounded-xl p-3 flex justify-center items-center shadow-[4px_4px_0_0_#071952]">
+                        <button id="mic-main-btn"
+                            class="bg-white border-4 border-navy rounded-full w-14 h-14 md:w-16 md:h-16 flex items-center justify-center shadow-[2px_2px_0_0_#071952] active:translate-y-1 active:shadow-none transition-all focus:outline-none">
+                            <i class="ph ph-microphone text-2xl md:text-3xl text-navy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Div kosong untuk kompatibilitas JS -->
+                <div id="state-keyboard" class="hidden"></div>
+
+                <!-- STATE EVALUATION (FINAL) -->
+                <!-- <div id="state-eval" class="w-full hidden mt-2">
+                    <button onclick="window.location.href='Evaluation.html'"
+                        class="w-full bg-retroYellow text-navy font-extrabold text-lg md:text-xl py-4 md:py-5 rounded-xl border-4 border-navy shadow-[6px_6px_0_0_#071952] hover:-translate-y-1 hover:shadow-[8px_8px_0_0_#071952] active:translate-y-1 active:shadow-none transition-all uppercase tracking-widest flex items-center justify-center gap-3">
+                        <span>Check Your Evaluation</span>
+                        <i class="ph ph-arrow-right-bold text-2xl"></i>
+                    </button>
+                </div> -->
+
+                <!-- Tombol Pemicu Evaluasi (Ganti ID dan onclick) -->
+                <div id="state-eval" class="w-full hidden mt-2">
+                    <button onclick="openEvaluation()"
+                        class="w-full bg-retroYellow text-navy font-extrabold text-lg md:text-xl py-4 md:py-5 rounded-xl border-4 border-navy shadow-[6px_6px_0_0_#071952] hover:-translate-y-1 active:translate-y-1 transition-all uppercase tracking-widest flex items-center justify-center gap-3">
+                        <span>Check Your Evaluation</span>
+                    </button>
+                </div>
+
+                <!-- Overlay EVALUATIONSIDE (Z-Index Tertinggi) -->
+                <div id="EVALUATIONSIDE"
+                    class="fixed inset-0 bg-white z-[999] transform translate-y-full transition-transform duration-500 ease-in-out overflow-y-auto p-4 md:p-8">
+                    <div class="max-w-3xl mx-auto">
+                        <h2 class="text-3xl font-black text-navy border-b-4 border-navy pb-4 mb-8">EVALUATION</h2>
+                        <div id="eval-cards-container" class="space-y-4"></div>
+
+                        <!-- Baris Tombol Baru -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-10 shrink-0 border-t-4 border-navy pt-6">
+                            <button onclick="showRatingModal()"
+                                class="bg-mint border-4 border-navy py-4 font-extrabold shadow-[4px_4px_0_0_#071952] flex items-center justify-center gap-2 uppercase">
+                                <i class="ph ph-star"></i> See Rating
+                            </button>
+                            <button onclick="window.location.href='index.html'"
+                                class="bg-gray-200 border-4 border-navy py-4 font-extrabold shadow-[4px_4px_0_0_#071952] flex items-center justify-center gap-2 uppercase">
+                                <i class="ph ph-house-line"></i> Back Menu
+                            </button>
+                            <button onclick="toggleEval(false)"
+                                class="bg-retroYellow border-4 border-navy py-4 font-extrabold shadow-[4px_4px_0_0_#071952] flex items-center justify-center gap-2 uppercase">
+                                <i class="ph ph-chat-dots"></i> Conversation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="JS/config.js"></script>
+    <script src="JS/Ui_Con.js"></script>
+    <script src="JS/Audio_Serv.js"></script>
+    <script src="JS/Api_Gem.js"></script>
+    <script src="JS/main.js"></script>
+
+
+
+</body>
+
+</html>

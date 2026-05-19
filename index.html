@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>English Roleplay - Home</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- SweetAlert2 for beautiful Modals -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Tailwind CSS (CDN for development) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: '#071952',
+                        teal: '#0B666A',
+                        lightteal: '#35A29F',
+                        mint: '#97FEED'
+                        // cardbg dan cardborder dihapus karena kita pakai gaya Retro Modern
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom styles to hide scrollbar for clean UI but keep functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            /* IE and Edge */
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        body {
+            background-color: #F9FAFB;
+            /* Light gray background */
+        }
+    </style>
+</head>
+
+<body class="text-navy antialiased h-screen flex flex-col overflow-hidden bg-gray-50">
+
+    <!-- Navbar Top -->
+    <nav
+        class="bg-white px-4 py-4 flex justify-between items-center z-10 shrink-0 border-b-4 border-navy shadow-[0_4px_0_0_#071952]">
+        <!-- Sidebar Toggle (Hamburger) -->
+        <button id="menu-btn"
+            class="bg-mint text-navy border-2 border-navy rounded-lg p-1.5 shadow-[3px_3px_0_0_#071952] hover:bg-lightteal hover:text-white hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#071952] transition-all focus:outline-none">
+            <i class="ph ph-list text-2xl md:text-3xl font-bold"></i>
+        </button>
+
+        <!-- App Title (Centered) -->
+        <h1
+            class="text-[14px] md:text-2xl font-extrabold tracking-wider text-navy absolute left-1/2 transform -translate-x-1/2 w-max shadow-none">
+            ROLEPLAY CONVERSATION</h1>
+
+        <!-- Placeholder div to balance flex layout -->
+        <div class="w-8 md:w-10"></div>
+    </nav>
+
+    <!-- Main Scrollable Area -->
+    <main class="flex-1 overflow-y-auto no-scrollbar p-4 md:px-8 w-full max-w-3xl mx-auto">
+
+        <!-- Header & Search Section (Responsive Flex) -->
+        <div class="mb-6 mt-2 flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-0">
+            <h2
+                class="text-sm md:text-base font-extrabold text-navy uppercase tracking-widest border-b-2 border-mint inline-block pb-1">
+                Choose Your Skenario :</h2>
+            <div class="relative w-full md:w-64">
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                    <i class="ph ph-magnifying-glass text-navy text-lg font-bold"></i>
+                </div>
+                <!-- Search input bergaya Retro Modern (Border tebal, Solid Shadow) -->
+                <input type="text" id="search-input" placeholder="Search Skenario..."
+                    class="w-full pl-4 pr-10 py-2.5 rounded-lg border-2 border-navy shadow-[3px_3px_0_0_#35A29F] focus:outline-none focus:shadow-[5px_5px_0_0_#0B666A] focus:-translate-y-0.5 transition-all bg-white text-sm text-navy placeholder-navy/50 font-bold tracking-wide">
+            </div>
+        </div>
+
+        <!-- Scenario Cards Container -->
+        <div id="scenario-container" class="space-y-5">
+            <!-- Cards will be injected here by Javascript -->
+        </div>
+
+        <!-- Teks Pudar Info Tambahan -->
+        <p class="text-center text-navy/40 font-bold text-sm mt-10 mb-8 italic tracking-wider">More Scenarios Will be
+            added soon...</p>
+
+    </main>
+
+    <!-- Sidebar Overlay (Hidden by default) -->
+    <div id="sidebar-overlay"
+        class="fixed inset-0 bg-navy/60 z-40 hidden opacity-0 transition-opacity duration-300 backdrop-blur-sm"></div>
+
+    <!-- Sidebar Content -->
+    <aside id="sidebar"
+        class="fixed top-0 left-0 w-72 md:w-80 h-full bg-lightteal text-navy z-50 transform -translate-x-full transition-transform duration-300 flex flex-col border-r-4 border-navy shadow-[10px_0_0_0_rgba(7,25,82,0.4)]">
+        <div class="p-6 flex-1 bg-lightteal">
+            <!-- Sidebar Header -->
+            <div class="flex flex-col mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-extrabold text-lg text-navy tracking-wider">Profile</h3>
+                    <!-- Close Sidebar Button (Retro Box) -->
+                    <button id="close-sidebar-btn"
+                        class="bg-white text-navy border-2 border-navy rounded-lg p-1.5 shadow-[3px_3px_0_0_#071952] hover:bg-mint hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#071952] transition-all focus:outline-none">
+                        <i class="ph ph-x text-xl font-bold"></i>
+                    </button>
+                </div>
+                
+                <!-- Profile details box -->
+                <div class="bg-white border-2 border-navy rounded-xl p-4 shadow-[4px_4px_0_0_#071952]">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <!-- Profile Picture (Retro Style) -->
+                        <div
+                            class="h-14 w-14 rounded-full bg-white flex items-center justify-center border-2 border-navy overflow-hidden shadow-[3px_3px_0_0_#071952] shrink-0">
+                            <img src="IMG/AIHMAKK.JPG" alt="Profile" class="h-full w-full object-cover">
+                        </div>
+                        <!-- Name and Class -->
+                        <div>
+                            <h3 class="font-extrabold text-lg text-navy leading-tight tracking-wider">
+                                Arya Mahmuda
+                            </h3>
+                            <div class="mt-1">
+                                <span
+                                    class="text-xs text-navy font-extrabold border-2 border-navy bg-mint px-2 py-0.5 rounded shadow-[2px_2px_0_0_#071952] inline-block tracking-wide">Kelas
+                                    2A</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Profile detail button -->
+                    <a href="PROF.html" class="flex items-center justify-center w-full bg-navy text-white border-2 border-navy rounded-lg py-2 font-extrabold text-sm hover:bg-lightteal transition-all">
+                        See Detail
+                    </a>
+                </div>
+            </div>
+
+            <hr class="border-t-4 border-navy mb-6">
+
+            <!-- Sidebar Menu (Dikosongkan sesuai permintaan) -->
+            <ul class="space-y-4">
+                <!-- Menu items can go here in the future -->
+            </ul>
+        </div>
+
+        <!-- Sidebar Footer -->
+        <div class="p-6 bg-white border-t-4 border-navy">
+            <button
+                class="w-full flex items-center justify-center space-x-2 bg-mint text-navy border-2 border-navy rounded-xl py-3 font-extrabold shadow-[4px_4px_0_0_#071952] hover:bg-lightteal hover:text-white hover:-translate-y-1 hover:shadow-[6px_6px_0_0_#071952] transition-all">
+                <i class="ph ph-warning-circle text-2xl font-bold"></i>
+                <span class="uppercase tracking-wider">Report Bug</span>
+            </button>
+        </div>
+    </aside>
+
+    <script>
+        /**
+         * 1. DATA SKENARIO (Array of Objects)
+         * Data ini menentukan skenario apa saja yang tersedia, detailnya, dan opsi role-nya.
+         */
+        const scenariosData = [
+            {
+                id: "scen_001",
+                title: "Ordering Matcha Drink",
+                description: "Latih percakapan kasual memesan minuman favoritmu di kafe lokal. Perhatikan pelafalan dan cara bertanya soal menu.",
+                roles: {
+                    option1: { userLabel: "Customer", aiLabel: "Barista", userPromptDesc: "You are a customer ordering drinks.", aiPromptDesc: "You are a friendly barista at a local cafe." },
+                    option2: { userLabel: "Barista", aiLabel: "Customer", userPromptDesc: "You are a barista serving customers.", aiPromptDesc: "You are a customer trying to order a matcha drink." }
+                },
+                icon: "ph-coffee"
+            },
+            {
+                id: "scen_002",
+                title: "Buying a New Laptop",
+                description: "Negosiasikan harga dan tanyakan spesifikasi teknis sebuah laptop incaranmu di toko elektronik.",
+                roles: {
+                    option1: { userLabel: "Buyer", aiLabel: "Store Clerk", userPromptDesc: "You are looking to buy a new laptop.", aiPromptDesc: "You are a helpful electronics store clerk." },
+                    option2: { userLabel: "Store Clerk", aiLabel: "Buyer", userPromptDesc: "You are a store clerk selling electronics.", aiPromptDesc: "You are a customer looking for a good laptop." }
+                },
+                icon: "ph-laptop"
+            },
+            {
+                id: "scen_003",
+                title: "Payment In Cashier",
+                description: "Selesaikan transaksi belanja, tanyakan soal metode pembayaran dan struk belanja di kasir.",
+                roles: {
+                    option1: { userLabel: "Customer", aiLabel: "Cashier", userPromptDesc: "You are paying for your groceries.", aiPromptDesc: "You are a fast-working supermarket cashier." },
+                    option2: { userLabel: "Cashier", aiLabel: "Customer", userPromptDesc: "You are a cashier checking out items.", aiPromptDesc: "You are a customer ready to pay." }
+                },
+                icon: "ph-cash-register"
+            },
+           
+        ];
+
+        const container = document.getElementById('scenario-container');
+        const searchInput = document.getElementById('search-input');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        const menuBtn = document.getElementById('menu-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+        /**
+         * 2. FUNGSI MERENDER CARD KE HTML
+         */
+        function renderCards(dataArray) {
+            container.innerHTML = ''; // Kosongkan kontainer
+
+            if (dataArray.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-navy">
+                        <i class="ph ph-smiley-sad text-5xl mb-3 opacity-60"></i>
+                        <p class="text-sm font-extrabold">Skenario tidak ditemukan.</p>
+                    </div>`;
+                return;
+            }
+
+            dataArray.forEach(scenario => {
+                // Seluruh area Card sekarang bisa diklik (Card-as-a-button concept)
+                const card = document.createElement('div');
+                card.onclick = () => handleJoinScenario(scenario.id);
+                // RETRO MODERN STYLING: Border tebal Navy, Background putih, Shadow tajam, Hover effect menonjol
+                card.className = "bg-white border-2 border-navy rounded-xl p-4 md:p-5 shadow-[4px_4px_0_0_#071952] hover:shadow-[6px_6px_0_0_#0B666A] hover:-translate-y-1 hover:-translate-x-1 transition-all cursor-pointer flex justify-between items-center group relative overflow-hidden";
+
+                card.innerHTML = `
+                    <!-- Kiri: Judul dan Deskripsi -->
+                    <div class="flex-1 pr-4 z-10">
+                        <h3 class="font-extrabold text-navy text-lg md:text-xl mb-1.5 group-hover:text-teal transition-colors tracking-wide">${scenario.title}</h3>
+                        <p class="text-xs md:text-sm text-navy/80 font-semibold leading-relaxed line-clamp-2">${scenario.description}</p>
+                    </div>
+                    
+                    <!-- Kanan: Icon dalam kotak bergaya Retro (Mint background) -->
+                    <div class="bg-mint p-3 rounded-xl border-2 border-navy text-navy shadow-[2px_2px_0_0_#071952] group-hover:bg-lightteal group-hover:text-white transition-colors shrink-0 z-10 flex items-center justify-center">
+                        <i class="ph ${scenario.icon} text-3xl md:text-4xl"></i>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+
+        /**
+         * 3. FITUR PENCARIAN
+         */
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredData = scenariosData.filter(item =>
+                item.title.toLowerCase().includes(searchTerm) ||
+                item.description.toLowerCase().includes(searchTerm)
+            );
+            renderCards(filteredData);
+        });
+
+        /**
+         * 4. FITUR SIDEBAR (Toggle)
+         */
+        function toggleSidebar() {
+            const isClosed = sidebar.classList.contains('-translate-x-full');
+            if (isClosed) {
+                // Buka
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                // Timeout needed to trigger CSS transition for opacity
+                setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+            } else {
+                // Tutup
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('opacity-0');
+                setTimeout(() => overlay.classList.add('hidden'), 300); // Wait for transition
+            }
+        }
+
+        menuBtn.addEventListener('click', toggleSidebar);
+        closeSidebarBtn.addEventListener('click', toggleSidebar); // Event listener tombol close
+        overlay.addEventListener('click', toggleSidebar);
+
+        /**
+         * 5. LOGIKA UTAMA: Pilih Role & Simpan ke LocalStorage
+         */
+        function handleJoinScenario(scenarioId) {
+            const selectedScenario = scenariosData.find(s => s.id === scenarioId);
+            if (!selectedScenario) return;
+
+            const roleOpt1 = selectedScenario.roles.option1;
+            const roleOpt2 = selectedScenario.roles.option2;
+
+            // State sementara
+            let selectedRole = null;
+
+            Swal.fire({
+                title: `<span class="text-2xl font-extrabold text-navy tracking-wide">Select Your Role</span>`,
+                showCloseButton: true,
+                showConfirmButton: false,
+                customClass: {
+                    popup: 'rounded-2xl border-4 border-navy shadow-[8px_8px_0_0_#071952]',
+                    closeButton: 'border-none focus:outline-none text-navy hover:text-teal'
+                },
+                html: `
+            <p class="text-sm font-semibold text-teal mb-4 border-b-2 border-mint pb-2 inline-block">Skenario: <b>${selectedScenario.title}</b></p>
+            
+            <div class="mb-6">
+                <label class="block text-xs font-bold text-navy/70 mb-3 uppercase tracking-widest">Who starts?</label>
+                <div class="flex gap-3 justify-center">
+                    <button onclick="toggleStarter(this, 'user')" id="btn-user" class="starter-btn flex-1 p-3 border-2 border-navy rounded-xl bg-mint text-navy font-bold shadow-[2px_2px_0_0_#071952]">
+                        <i class="ph ph-user text-xl"></i><br>Me
+                    </button>
+                    <button onclick="toggleStarter(this, 'ai')" id="btn-ai" class="starter-btn flex-1 p-3 border-2 border-navy rounded-xl bg-white text-navy font-bold shadow-[2px_2px_0_0_#071952]">
+                        <i class="ph ph-sparkle text-xl"></i><br>AI
+                    </button>
+                </div>
+            </div>
+
+            <select id="starter-selector" class="hidden"><option value="user" selected>user</option><option value="ai">ai</option></select>
+
+            <p class="text-xs font-bold text-navy/70 mb-3 uppercase tracking-widest">Select your role:</p>
+            <div class="flex flex-col gap-3 mb-6">
+                <button id="btn-role1" onclick="toggleRole(this, 'role1')" class="role-btn w-full p-4 border-2 border-navy rounded-xl font-bold bg-white  transition-all shadow-[2px_2px_0_0_#071952]">
+                    I am ${roleOpt1.userLabel}
+                </button>
+                <button id="btn-role2" onclick="toggleRole(this, 'role2')" class="role-btn w-full p-4 border-2 border-navy rounded-xl font-bold bg-white  transition-all shadow-[2px_2px_0_0_#071952]">
+                    I am ${roleOpt2.userLabel}
+                </button>
+            </div>
+
+            <button id="start-btn" onclick="executeStart()" disabled class="w-full p-4 bg-white text-black font-extrabold rounded-xl border-4 border-navy uppercase tracking-widest cursor-not-allowed">
+                Lets Start
+            </button>
+        `,
+                didOpen: () => {
+                    // Logika Toggle Starter
+                    window.toggleStarter = (el, val) => {
+                        document.querySelectorAll('.starter-btn').forEach(b => b.classList.replace('bg-mint', 'bg-white'));
+                        el.classList.replace('bg-white', 'bg-mint');
+                        document.getElementById('starter-selector').value = val;
+                    };
+
+                    // Logika Toggle Role
+                    window.toggleRole = (el, roleKey) => {
+                        document.querySelectorAll('.role-btn').forEach(b => {
+                            b.classList.remove('bg-teal', 'text-white');
+                            b.classList.add('bg-white');
+                        });
+                        el.classList.replace('bg-white', 'bg-teal');
+                        el.classList.add('text-white');
+                        selectedRole = roleKey === 'role1' ? roleOpt1 : roleOpt2;
+
+                        // Aktifkan tombol Start
+                        const startBtn = document.getElementById('start-btn');
+                        startBtn.disabled = false;
+                        startBtn.classList.replace('bg-gray-300', 'bg-teal');
+                        startBtn.classList.replace('text-navy', 'text-white');
+                        startBtn.classList.remove('cursor-not-allowed');
+                        startBtn.classList.add('hover:bg-mint', 'shadow-[4px_4px_0_0_#071952]');
+                    };
+
+                    // Eksekusi Start
+                    window.executeStart = () => {
+                        const starterValue = document.getElementById('starter-selector').value;
+                        const chosenSetup = {
+                            scenarioTitle: selectedScenario.title,
+                            userRole: selectedRole.userLabel,
+                            aiRole: selectedRole.aiLabel,
+                            userContext: selectedRole.userPromptDesc,
+                            aiContext: selectedRole.aiPromptDesc,
+                            starter: starterValue
+                        };
+                        localStorage.setItem('active_roleplay_session', JSON.stringify(chosenSetup));
+                        localStorage.removeItem('chat_history');
+                        window.location.href = 'Conversation.html';
+                    };
+                }
+            });
+        }
+
+        // Inisialisasi: Render card saat halaman pertama kali dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCards(scenariosData);
+        });
+    </script>
+</body>
+
+</html>

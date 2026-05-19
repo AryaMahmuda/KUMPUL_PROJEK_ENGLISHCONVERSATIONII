@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluation - English Roleplay</title>
+    <!-- Tailwind & Dependencies -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { navy: '#071952', teal: '#0B666A', mint: '#97FEED', retroBg: '#F8FAFC' } } }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        body { background-color: #F8FAFC; }
+    </style>
+</head>
+
+<body class="text-navy antialiased min-h-screen flex flex-col p-4 md:p-8">
+
+    <!-- Header -->
+    <header class="w-full max-w-3xl mx-auto mb-8 text-center">
+        <h1 id="eval-title" class="text-2xl md:text-3xl font-extrabold text-navy uppercase tracking-widest border-b-4 border-navy pb-2">
+            Loading Evaluation...
+        </h1>
+    </header>
+
+    <!-- Loading State -->
+    <div id="loading-eval" class="flex flex-col items-center justify-center py-20">
+        <div class="animate-spin text-5xl mb-4 text-teal"><i class="ph ph-spinner-gap"></i></div>
+        <p class="font-extrabold text-navy animate-pulse">AI is analyzing your conversation...</p>
+    </div>
+
+    <!-- Main Evaluation List -->
+    <main id="evaluation-list" class="w-full max-w-3xl mx-auto space-y-6 hidden">
+        <!-- Kartu akan masuk di sini via JS -->
+    </main>
+
+    <!-- Footer Buttons -->
+    <footer class="w-full max-w-3xl mx-auto mt-10 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <button id="btn-rating" class="bg-mint border-4 border-navy py-4 font-extrabold shadow-[4px_4px_0_0_#071952] hover:-translate-y-1 active:translate-y-0 transition-all uppercase tracking-widest">
+            See Your Rating
+        </button>
+        <button onclick="window.location.href='index.html'" class="bg-retroYellow border-4 border-navy py-4 font-extrabold shadow-[4px_4px_0_0_#071952] hover:-translate-y-1 active:translate-y-0 transition-all uppercase tracking-widest">
+            Back to Menu
+        </button>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="JS/config.js"></script>
+    <script src="JS/Api_Gem.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const session = JSON.parse(localStorage.getItem('active_roleplay_session'));
+            const history = JSON.parse(localStorage.getItem('final_chat_history'));
+            
+            if (!session || !history) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('eval-title').textContent = `Eval: ${session.scenarioTitle}`;
+
+            try {
+                // 1. Ambil analisa dari AI
+                const data = await getAiAnalysis(history);
+                renderEvaluation(data);
+            } catch (err) {
+                console.error(err);
+                alert("Gagal memuat evaluasi, pastikan API Key benar.");
+            }
+        });
+
+        async function getAiAnalysis(history) {
+            const prompt = `Analyze this roleplay conversation: ${JSON.stringify(history)}.
+            Return ONLY a valid JSON string (no markdown, no other text) with this structure:
+            { 
+                "score": 85, 
+                "grade": "B", 
+                "feedback": [
+                    { "original": "text user", "correction": "text correct", "status": "PERFECT/NEED IMPROVEMENT" }
+                ] 
+            }`;
+
+            const response = await fetchGeminiResponse([{role: "user", parts: [{text: prompt}]}], "You are a helpful English teacher.");
+            return JSON.parse(response);
+        }
+
+        function renderEvaluation(data) {
+            document.getElementById('loading-eval').classList.add('hidden');
+            const container = document.getElementById('evaluation-list');
+            container.classList.remove('hidden');
+
+            data.feedback.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-white border-4 border-navy p-5 rounded-xl shadow-[4px_4px_0_0_#071952] flex gap-4";
+                card.innerHTML = `
+                    <div class="bg-navy text-white font-extrabold w-10 h-10 flex items-center justify-center rounded-lg shrink-0 text-xl">${index + 1}</div>
+                    <div>
+                        <p class="text-[10px] font-bold text-navy/70 uppercase tracking-widest mb-1">Your Response (${item.status})</p>
+                        <p class="font-bold text-navy mb-3 italic">"${item.original}"</p>
+                        <p class="text-[10px] font-bold text-teal uppercase tracking-widest mb-1">Better said:</p>
+                        <p class="font-bold text-teal">${item.correction}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            document.getElementById('btn-rating').onclick = () => {
+                Swal.fire({
+                    title: `<span class="text-2xl font-extrabold text-navy">Grade: ${data.grade}</span>`,
+                    html: `<div class="text-6xl font-black text-navy py-4">${data.score}</div>`,
+                    confirmButtonColor: '#071952',
+                    customClass: { popup: 'rounded-2xl border-4 border-navy' }
+                });
+            };
+        }
+    </script>
+</body>
+</html>
